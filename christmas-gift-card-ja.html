@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>クリスマスのひみつの贈り物</title>
+<meta name="claude:search" content="A Sinhala Christmas card maker with a Kandyan nilame figure. Type a friend's name and a message, pick a colour, and save the card as a picture or short video to send. A greeting card with a hanging star and falling snow.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Maname&family=Abhaya+Libre:wght@500;700&family=Gemunu+Libre:wght@500;700&family=Yaldevi:wght@500;700&family=Noto+Serif+Sinhala:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ee;--fg:#14201c;--box:#fff;--line:#a9b5af;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101815;--fg:#e8efea;--box:#1b2622;--line:#47574f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101815;--fg:#e8efea;--box:#1b2622;--line:#47574f;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:24px;max-width:900px;margin:auto;padding:20px}
+section{flex:1 1 300px;min-width:0}h1{font:700 1.7rem Fraunces,serif;margin:0 0 8px}
+label{display:block;margin-top:12px}
+input,textarea,select,button{box-sizing:border-box;width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--box);color:var(--fg)}
+button{margin-top:18px;background:#a8232d;color:#fff;border:0;cursor:pointer}
+canvas,img{width:100%;border-radius:8px;display:block}
+main{display:block;max-width:620px;padding:10px;margin:auto}
+main>section:first-child{display:none}
+main>section:nth-child(2){display:flex;flex-direction:column;align-items:center}
+canvas{width:min(100%,calc((100vh - 76px)*.8));height:auto;touch-action:manipulation}
+#restartGift{width:auto;padding:8px 18px;margin:10px auto 0;background:#7d1620;color:#fff6e0}
+</style><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet"></head><body><main>
+<section>
+<h1>නත්තල් කාඩ්පත</h1>
+<label>භාෂාව / Language<select id="lang"><option value="si">සිංහල</option><option value="en" selected>English</option></select></label>
+<input type="hidden" id="to" value="">
+<label>ඔබේ පණිවිඩය<textarea id="msg" rows="4">平和と笑顔に満ちた
+心あたたまるクリスマスを
+お過ごしください。</textarea></label>
+<label>ඔබේ නම<input id="from" autocomplete="off" placeholder="ඔබේ නම" value="スティーブ"></label>
+<label>පාට<select id="col"><option value="#7d1620">රතු</option><option value="#0f2a44">තද නිල්</option><option value="#12402f">කොළ</option></select></label>
+<label>අකුරු / Font<select id="face"><option value="Maname">මානාමේ</option><option value="Abhaya Libre">අභය</option><option value="Gemunu Libre">ගැමුණු</option><option value="Yaldevi" selected>යාල්දේවි</option><option value="Noto Serif Sinhala">නොටෝ</option></select></label>
+<button id="save">පින්තූරය සුරකින්න</button><button id="video">වීඩියෝව සුරකින්න</button>
+<p id="note" role="status"></p>
+</section>
+<section><canvas id="c" width="1080" height="1350" aria-label="クリスマスカード"></canvas><button id="restartGift" type="button">もう一度あそぶ</button></section>
+</main>
+<script>
+const japanese={
+ 'Christmas card':'クリスマスカード',
+ 'The secret Christmas gift':'クリスマスのひみつの贈り物',
+ 'Choose the box with the secret message':'ひみつのメッセージが入った箱を選んでね',
+ 'You found the secret gift!':'ひみつの贈り物を見つけたね！',
+ 'Empty box! Try another one!':'空っぽの箱！別の箱を選ぼう！',
+ 'Merry Christmas!':'メリークリスマス！',
+ 'Restart the game':'もう一度あそぶ',
+ 'From,':'贈り主',
+ 'For you':'あなたへ',
+ 'Your name':'お名前',
+ 'Save picture':'画像を保存',
+ 'Save video':'動画を保存'
+};
+const L=(si,en)=>typeof en==='number'?si:(japanese[en]??en);
+function relabel(){
+ const i=1,id=k=>document.getElementById(k),set=(e,v)=>e.firstChild.textContent=v;
+ if(id('restartGift'))id('restartGift').textContent=L('සෙල්ලම නැවත අරඹන්න','Restart the game');
+ document.documentElement.lang='ja';
+ document.title=document.querySelector('h1').textContent=L('නත්තල් කාඩ්පත','Christmas card');
+ [['msg','ඔබේ පණිවිඩය','Your message'],['from','ඔබේ නම','Your name'],['col','පාට','Colour']].forEach(([k,a,b])=>set(id(k).parentNode,i?b:a));
+ [['රතු','Red'],['තද නිල්','Midnight blue'],['කොළ','Green']].forEach((n,j)=>id('col').options[j].textContent=n[i]);
+ id('from').placeholder=L('ඔබේ නම','Your name');
+ id('save').textContent=L('පින්තූරය සුරකින්න','Save picture');id('video').textContent=L('වීඩියෝව සුරකින්න','Save video');id('note').textContent='';
+ // swap default text only, keeping anything the person typed
+ for(const [k,a,b] of [['from','スティーブ','スティーブ'],['msg','උදුවප් සීතල හමා එන ලෙසම සාමය, සතුට සහ ආදරය ගලා එන','Like the cool December breeze, may peace, joy and love reach you.']])if(id(k).value==(i?a:b))id(k).value=i?b:a;
+}
+document.getElementById('lang').addEventListener('change',()=>{relabel();draw()});
+const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');let F=' "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif';
+function lines(t,w){
+ const out=[],closing=/[、。，．！？）」』】ぁぃぅぇぉっゃゅょァィゥェォッャュョー]/;
+ for(const p of t.split('\n')){
+  let l='';
+  for(const ch of Array.from(p)){
+   if(l&&x.measureText(l+ch).width>w&&!closing.test(ch)){out.push(l);l=ch}
+   else l+=ch;
+  }
+  out.push(l);
+ }
+ return out;
+}
+function text(t,y,size,colour){x.fillStyle=colour;x.font=`700 ${size}px ${F}`;x.fillText(t,540,y,940)}
+let t0=Infinity;
+let gameOpen=false, secret=Math.floor(Math.random()*6), chosen=-1, unlockTimer=0;
+const gifts=[
+ {x:205,y:805,c:'#b53939',r:'#ffd47b'},
+ {x:540,y:805,c:'#147565',r:'#f5b8b1'},
+ {x:875,y:805,c:'#63518e',r:'#ffe09a'},
+ {x:205,y:1105,c:'#16718b',r:'#ffe09a'},
+ {x:540,y:1105,c:'#c36935',r:'#fff0bb'},
+ {x:875,y:1105,c:'#aa3762',r:'#f9d780'}
+];
+let scene=null;
+function makeScene(){
+ const layer=document.createElement('canvas');layer.width=1080;layer.height=1350;
+ const g=layer.getContext('2d');let seed=928;
+ const R=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+ const fill=(color)=>{g.fillStyle=color;g.fill()};
+ const rect=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h)};
+ const oval=(a,b,w,h,c)=>{g.beginPath();g.ellipse(a,b,w,h,0,0,Math.PI*2);fill(c)};
+ const poly=(p,c)=>{g.beginPath();p.forEach(q=>g.lineTo(...q));g.closePath();fill(c)};
+ const line=(p,c,w)=>{g.beginPath();p.forEach(q=>g.lineTo(...q));g.lineWidth=w;g.strokeStyle=c;g.lineCap='round';g.stroke()};
+ const gradient=(y,z,stops)=>{const v=g.createLinearGradient(0,y,0,z);stops.forEach(([p,c])=>v.addColorStop(p,c));return v};
+ // Sunset sky
+ rect(0,0,1080,1350,gradient(0,1350,[[0,'#142b45'],[.21,'#557e88'],[.36,'#f3bc89'],[.55,'#91aa84'],[1,'#304b37']]));
+ for(let i=0;i<95;i++){let a=R()*1080,b=R()*270;oval(a,b,1+R()*1.8,1+R()*1.8,'#ffe0a0aa')}
+ const halo=g.createRadialGradient(785,270,25,785,270,145);
+ halo.addColorStop(0,'#ffe3a4bb');halo.addColorStop(1,'#ffe3a400');oval(785,270,145,145,halo);
+ oval(785,270,49,49,'#ffe4ae');
+ // Soft cloud bands
+ for(const [a,b,w] of [[90,250,150],[440,220,110],[820,345,180]]){
+  g.globalAlpha=.22;oval(a,b,w,7,'#ffe1b7');oval(a+w*.22,b-8,w*.55,8,'#ffe1b7');g.globalAlpha=1;
+ }
+ function ridge(base,amp,col,phase){
+  const p=[[0,base+75]];
+  for(let a=0;a<=1092;a+=8)p.push([a,base-amp*(.58+.26*Math.sin(a*.008+phase)+.16*Math.sin(a*.021+phase))]);
+  p.push([1092,base+75]);poly(p,col);
+ }
+ ridge(457,135,'#667f84',1);ridge(486,119,'#4e6c69',3);ridge(510,92,'#365c50',5);
+ // Far shore, continuous with the hills
+ rect(0,487,1080,48,'#426143');
+ for(let i=0;i<420;i++){
+  const a=R()*1080,b=490+R()*36;oval(a,b,3+R()*7,3+R()*7,['#4e7048','#36583e','#5d784b'][i%3]);
+ }
+ // Pavilion resting on the far shore
+ g.save();g.translate(265,519);
+ rect(-99,-9,198,14,'#a18a66');rect(-90,-78,180,70,'#cfb287');
+ for(let a=-78;a<=78;a+=26){rect(a,-77,8,67,'#76503b');rect(a+2,-72,2,55,'#e4c695')}
+ poly([[-111,-76],[-73,-111],[73,-111],[111,-76]],'#834934');
+ poly([[-111,-76],[-73,-111],[0,-118],[73,-111],[111,-76]],'#a65e3d');
+ for(let i=0;i<5;i++)line([[-102+i*7,-79-i*6],[102-i*7,-79-i*6]],'#cb8556',2);
+ poly([[-76,-111],[-42,-130],[42,-130],[76,-111]],'#7d4331');
+ line([[-43,-130],[43,-130]],'#e9b66a',4);g.restore();
+ // Lake and reflected sunset
+ rect(0,525,1080,230,gradient(525,755,[[0,'#86a9a0'],[.5,'#548689'],[1,'#396d72']]));
+ for(let i=0;i<710;i++){
+  let a=R()*1080,b=528+R()*218,w=3+R()*29;
+  line([[a,b],[a+w,b]],['#9ab6a4','#699a95','#477b7d','#a7aa8c'][i%4],1+R()*1.6);
+ }
+ for(let i=0;i<70;i++){
+  let b=530+R()*203,a=785+(R()-.5)*(25+(b-530)*.8);
+  line([[a,b],[a+4+R()*18,b]],'#e8bc85aa',1.5);
+ }
+ function lotus(a,b,s){
+  oval(a,b+3,24*s,6*s,'#39764d');
+  for(let j=-2;j<=2;j++){
+   g.save();g.translate(a,b);g.rotate(j*.3);g.beginPath();g.moveTo(0,0);
+   g.quadraticCurveTo(-12*s,-17*s,0,-32*s);g.quadraticCurveTo(12*s,-17*s,0,0);fill(j%2?'#f7a9b9':'#ffd2ce');g.restore();
+  }oval(a,b-4*s,4*s,4*s,'#e9ae4c');
+ }
+ for(let i=0;i<13;i++)lotus(360+R()*505,565+R()*110,.45+R()*.4);
+ // Near shore. All palms and gifts stand on this continuous bank.
+ g.beginPath();g.moveTo(0,666);g.bezierCurveTo(230,658,360,724,540,710);
+ g.bezierCurveTo(740,702,890,650,1080,670);g.lineTo(1080,1350);g.lineTo(0,1350);g.closePath();
+ fill(gradient(660,1350,[[0,'#648150'],[.35,'#496e46'],[1,'#304b37']]));
+ // A visible earthen rim separates water and grass
+ g.beginPath();g.moveTo(0,666);g.bezierCurveTo(230,658,360,724,540,710);g.bezierCurveTo(740,702,890,650,1080,670);
+ g.strokeStyle='#9ca56c';g.lineWidth=8;g.stroke();
+ for(let i=0;i<720;i++){
+  const a=R()*1080,b=760+R()*590;
+  if(a>100&&a<980)continue;
+  line([[a,b],[a+R()*5-2,b-4-R()*8]],['#78934e','#557849','#a0a65a'][i%3],2);
+ }
+ function palm(a,b,s,flip){
+  g.save();g.translate(a,b);g.scale(s*flip,s);
+  oval(0,1,45,12,'#344d32');oval(0,-2,34,9,'#806b45');
+  g.beginPath();g.moveTo(-13,0);g.quadraticCurveTo(12,-100,8,-218);g.lineTo(22,-221);
+  g.quadraticCurveTo(39,-106,13,0);g.closePath();fill('#94704a');
+  for(let j=0;j<10;j++)line([[j*.8-7,-j*20],[j*.8+17,-j*20-4]],'#be955d',3);
+  for(let j=0;j<10;j++){
+   g.save();g.translate(15,-219);g.rotate(-3.1+j*.33);
+   g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(70,-53,135,2);g.quadraticCurveTo(65,-8,0,0);fill(j%2?'#347346':'#45814c');
+   line([[0,0],[62,-20],[126,0]],'#83a25b',2);g.restore();
+  }
+  for(let j=0;j<4;j++)oval(5+j*7,-210+j%2*8,7,9,'#a47c3e');
+  // Wrapped string lights
+  const pts=[];for(let j=0;j<=100;j++){const t=j/100;pts.push([2+t*10+11*Math.sin(t*12*Math.PI),-10-t*195])}
+  line(pts,'#ebc57b',2);
+  for(let j=0;j<22;j++){
+   const t=j/21,xx=2+t*10+11*Math.sin(t*12*Math.PI),yy=-10-t*195;
+   oval(xx,yy,8,8,'#ffe29a55');oval(xx,yy,4,5,['#ffe49b','#fa7976','#a9f2d2'][j%3]);
+  }
+  g.restore();
+ }
+ palm(43,785,1.13,1);palm(1037,784,1.13,-1);
+ // Stone garden path beneath the gift boxes
+ g.beginPath();g.moveTo(170,748);g.quadraticCurveTo(540,720,910,748);
+ g.quadraticCurveTo(1000,1050,1040,1350);g.lineTo(40,1350);g.quadraticCurveTo(80,1050,170,748);g.closePath();
+ fill(gradient(745,1350,[[0,'#a28c67'],[1,'#79694e']]));
+ for(let i=0;i<400;i++){
+  const b=760+R()*580,a=160+R()*760;
+  oval(a,b,1+R()*3,1+R()*1.5,['#b49c75','#8e7b59','#c0a77c'][i%3]);
+ }
+ for(const q of gifts){
+  oval(q.x,q.y+79,108,24,'#66563d');oval(q.x,q.y+74,102,20,'#b7a17b');
+  oval(q.x,q.y+70,91,15,'#cab58e');
+ }
+ // Flowers on the garden edges
+ for(let i=0;i<34;i++){
+  const a=i%2?R()*55:1025+R()*55,b=820+R()*510;
+  lotus(a,b,.55+R()*.4);
+ }
+ // Hanging star lanterns in the sky
+ function lantern(a,b,s){
+  line([[a,0],[a,b-50*s]],'#e1b969',3);
+  g.save();g.translate(a,b);g.scale(s,s);
+  const glow=g.createRadialGradient(0,0,6,0,0,77);glow.addColorStop(0,'#ffdb8799');glow.addColorStop(1,'#ffdb8700');oval(0,0,77,77,glow);
+  const p=[];for(let j=0;j<16;j++){let r=j%2?22:52,ang=j*Math.PI/8-Math.PI/2;p.push([r*Math.cos(ang),r*Math.sin(ang)])}
+  poly(p,'#f4b953');line([...p,p[0]],'#ffdf91',3);poly([[0,-21],[21,0],[0,21],[-21,0]],'#b83435');
+  for(let j=-1;j<=1;j++)line([[j*12,36],[j*19,70],[j*20,88]],j?'#f4c66e':'#e86c57',4);
+  g.restore();
+ }
+ lantern(115,190,.72);lantern(966,205,.75);
+ scene=layer;
+}
+
+function giftBox(q,i,T){
+ const open=chosen===i, a=q.x,b=q.y+Math.sin(T*1.8+i)*3;
+ x.save();x.translate(a,b);
+ x.fillStyle='#172b2699';x.beginPath();x.ellipse(0,78,100,19,0,0,7);x.fill();
+ const body=x.createLinearGradient(-79,0,79,0);body.addColorStop(0,q.c);body.addColorStop(.52,q.c);body.addColorStop(1,'#50332b');
+ x.fillStyle=body;x.fillRect(-76,-31,152,100);
+ x.fillStyle=q.r;x.fillRect(-14,-31,28,100);
+ x.strokeStyle='#ffe1a7';x.lineWidth=2;x.strokeRect(-76,-31,152,100);
+ x.save();if(open){x.translate(-35,-62);x.rotate(-.25)}
+ x.fillStyle=q.c;x.fillRect(-85,-47,170,24);x.fillStyle=q.r;x.fillRect(-15,-47,30,24);
+ x.strokeStyle='#ffe1a7';x.strokeRect(-85,-47,170,24);
+ x.strokeStyle=q.r;x.lineWidth=9;
+ for(const m of [-1,1]){x.beginPath();x.ellipse(m*20,-58,21,11,m*.45,0,7);x.stroke()}
+ x.restore();
+ if(open&&i!==secret){
+  x.fillStyle='#fff1cb';x.font='700 35px system-ui';x.textAlign='center';x.fillText(['✿','♪','★','❀','✦','♥'][i],0,30);
+ } else {
+  // A small decorative ribbon knot on each wrapped gift.
+  x.fillStyle=q.r;x.beginPath();x.moveTo(0,-2);x.lineTo(13,12);x.lineTo(0,26);x.lineTo(-13,12);x.closePath();x.fill();
+ }
+ x.restore();
+}
+function drawGame(){
+ if(gameOpen)return;
+ if(!scene)makeScene();
+ const T=performance.now()/1000;
+ x.save();x.drawImage(scene,0,0);
+ // Gentle moving fireflies
+ for(let i=0;i<22;i++){
+  const a=(i*173+Math.sin(T*.7+i)*24+1080)%1080,b=520+(i*79)%215+Math.cos(T+i)*9;
+  x.fillStyle='rgba(255,218,123,'+(.35+.3*Math.sin(T*2+i))+')';x.beginPath();x.arc(a,b,3,0,7);x.fill();
+ }
+ const shade=x.createLinearGradient(0,0,0,260);shade.addColorStop(0,'#122742ee');shade.addColorStop(1,'#12274200');
+ x.fillStyle=shade;x.fillRect(0,0,1080,260);
+ x.textAlign='center';x.fillStyle='#ffdb8a';x.font='700 49px "Yaldevi", system-ui, serif';
+ x.fillText(L('රහස් නත්තල් තෑග්ග','The secret Christmas gift'),540,82,990);
+ x.fillStyle='#fff3db';x.font='500 30px "Yaldevi", system-ui, serif';
+ x.fillText(L('රහස් පණිවිඩය ඇති පෙට්ටිය තෝරන්න','Choose the box with the secret message'),540,135,950);
+ gifts.forEach((q,i)=>giftBox(q,i,T));
+ if(chosen>=0){
+  x.fillStyle='#162e29dd';x.fillRect(80,1250,920,72);
+  x.fillStyle='#fff0c9';x.font='600 29px "Yaldevi", system-ui, serif';
+  x.fillText(chosen===secret?L('රහස් තෑග්ග හමු වුණා!','You found the secret gift!'):L('හිස් පෙට්ටියක් ! වෙනත් එකක් බලමු !','Empty box! Try another one!'),540,1298,880);
+ }
+ x.restore();
+}
+c.addEventListener('pointerdown',e=>{
+ if(gameOpen||unlockTimer)return;
+ const b=c.getBoundingClientRect(),u=(e.clientX-b.left)*1080/b.width,v=(e.clientY-b.top)*1350/b.height;
+ const i=gifts.findIndex(q=>Math.abs(u-q.x)<95&&v>q.y-85&&v<q.y+80);
+ if(i<0)return;
+ chosen=i;
+ if(i===secret&&!unlockTimer){
+  unlockTimer=setTimeout(()=>{gameOpen=true;t0=performance.now()/1000-.6;unlockTimer=0},1000);
+ }
+});
+
+// each flake gets its own place, size, speed and sway
+const flakes=Array.from({length:150},()=>{const r=1.5+Math.random()**2*6;return{x:Math.random()*1080,y:Math.random()*1370,r,v:20+r*9+Math.random()*30,a:8+Math.random()*35,w:.4+Math.random()*1.4,p:Math.random()*7,o:.35+Math.random()*.55}});
+function draw(){
+ const T=performance.now()/1000;
+ x.fillStyle=$('col').value;x.fillRect(0,0,1080,1350);
+ for(const f of flakes){x.fillStyle=`rgba(255,255,255,${f.o})`;x.beginPath();x.arc((f.x+Math.sin(T*f.w+f.p)*f.a+1080)%1080,(f.y+T*f.v)%1370-10,f.r,0,7);x.fill()}
+ x.strokeStyle='#f4c65d';x.lineWidth=4;
+ // bamboo-and-tissue star lantern with paper tails
+ {x.save();x.translate(540,0);x.rotate(Math.sin(T*1.5)*.06);x.translate(0,280);
+ x.strokeStyle='#f4c65d';x.lineWidth=4;x.beginPath();x.moveTo(0,-280);x.lineTo(0,-160);x.stroke();
+ const tail=(u,v,n,k)=>{for(let j=-1;j<=1;j++){x.strokeStyle=j%2?'#fff6e0':k;x.lineWidth=7;x.beginPath();x.moveTo(u,v);for(let i=1;i<=n;i++)x.lineTo(u+j*i*2.5+Math.sin(T*4+i*.8+j)*5,v+i*11);x.stroke()}};
+ const glow=x.createRadialGradient(0,0,20,0,0,230);glow.addColorStop(0,'#ffe9a0aa');glow.addColorStop(1,'#ffe9a000');x.fillStyle=glow;x.beginPath();x.arc(0,0,230,0,7);x.fill();
+ const P=(i,q)=>[q*Math.sin(i*Math.PI/8),-q*Math.cos(i*Math.PI/8)];
+ const tri=(k,pts)=>{x.fillStyle=k;x.beginPath();pts.forEach(q=>x.lineTo(...q));x.closePath();x.fill();x.strokeStyle='#f4c65d';x.lineWidth=4;x.stroke()};
+ for(let i=0;i<16;i+=2)tail(...P(i,165),i==8?9:6,i%4?'#8fd19e':'#f4c65d');
+ for(let i=0;i<16;i+=2){tri('#fff6e0',[[0,0],P(i-1,75),P(i,165)]);tri('#ffd56a',[[0,0],P(i,165),P(i+1,75)])}
+ tri('#0f6b32',[1,3,5,7,9,11,13,15].map(i=>P(i,66)));tri('#d3122a',[0,2,4,6,8,10,12,14].map(i=>P(i,42)));
+ x.restore();}
+ const petal=(a,b,ang,len,k)=>{x.save();x.translate(a,b);x.rotate(ang);x.fillStyle=k;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(len*.7,-len*.6,0,-len);x.quadraticCurveTo(-len*.7,-len*.6,0,0);x.fill();x.restore()};
+ const disc=(a,b,q,k)=>{x.fillStyle=k;x.beginPath();x.arc(a,b,q,0,7);x.fill()};
+ // nelum mala: layered round flower
+ const mala=(a,b,R)=>{disc(a,b,R*1.05,'#7d1620');[[16,1,'#f4c65d'],[12,.78,'#0f6b32'],[10,.56,'#fff6e0'],[8,.36,'#d3122a']].forEach(([n,q,k],j)=>{const turn=(j<2?1:-1)*Math.PI/2*Math.sin(T*1.2);for(let i=0;i<n;i++)petal(a,b,i*2*Math.PI/n+turn,R*q,k)});disc(a,b,R*.1,'#7d1620')};
+ const araliya=(a,b,R)=>{x.save();x.translate(a,b);for(let i=0;i<5;i++){x.rotate(Math.PI*.4);const g=x.createRadialGradient(0,0,0,0,0,R);g.addColorStop(0,'#ffd34d');g.addColorStop(.35,'#d3122a');g.addColorStop(.7,'#d3122a');g.addColorStop(1,'#fff');x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-R*.75,-R*.35,-R*.55,-R*1.15,R*.1,-R);x.bezierCurveTo(R*.65,-R*.85,R*.4,-R*.3,0,0);x.fill()}x.restore()};
+ mala(125,125,82);mala(955,125,82);
+ const vine=(cx,cy,ang,sc)=>{x.save();x.translate(cx,cy);x.rotate(ang);x.scale(sc,sc);
+ for(const m of [-1,1]){x.save();x.translate(0,0);x.scale(m,1);x.strokeStyle='#0f6b32';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(20,0);x.bezierCurveTo(90,-40,130,40,200,0);x.bezierCurveTo(270,-40,320,35,370,0);x.bezierCurveTo(400,-22,385,-38,370,-25);x.moveTo(110,0);x.bezierCurveTo(130,35,90,40,95,18);x.moveTo(285,0);x.bezierCurveTo(305,35,265,40,270,18);x.lineWidth=10;x.strokeStyle='#f4c65d';x.stroke();x.lineWidth=5;x.strokeStyle='#0f6b32';x.stroke();
+  for(const [u,v,g] of [[65,-22,-.6],[160,22,2.4],[240,-22,-.6],[335,20,2.4]]){petal(u,v,g,40,'#f4c65d');petal(u,v,g,34,'#0f6b32')};x.restore()}
+ araliya(0,0,34);araliya(-200,0,24);araliya(200,0,24);x.restore()};
+ x.textAlign='center';
+ text(L('෴සුබම සුබ නත්තලක් වේවා෴','Merry Christmas!'),870,L(76,100),'#ffd56a');
+ const J='"Noto Sans JP", "Yu Gothic", Meiryo, sans-serif';
+ let s=38,l;
+ do{
+  x.font=`500 ${s}px ${J}`;
+  l=lines($('msg').value,820);
+  if(l.length*s*1.48<=165||s<=18)break;
+  s-=2;
+ }while(true);
+ // Kandyan nilame, feet at (0,0)
+ x.save();x.translate(180,1315);
+ const shape=(k,pts)=>{x.fillStyle=k;x.beginPath();pts.forEach(([u,v])=>x.lineTo(u,v));x.closePath();x.fill();x.strokeStyle='#1c1410';x.lineWidth=3;x.lineJoin='round';x.stroke()};
+ const oval=(u,v,rx,ry,k)=>{x.fillStyle=k;x.beginPath();x.ellipse(u,v,rx,ry,0,0,7);x.fill();x.strokeStyle='#1c1410';x.lineWidth=rx>5?3:1;x.stroke()};
+ const G='#f4c65d',W='#fff6e0',K='#1c1410',S='#c98a5b';
+ for(const m of [-1,1]){shape(W,[[m*8,-80],[m*44,-80],[m*36,-14],[m*14,-14]]);shape(G,[[m*10,-16],[m*38,-16],[m*68,-6],[m*72,-20],[m*60,0],[m*10,0]])}
+ shape(W,[[-58,-170],[58,-170],[84,-105],[52,-62],[0,-78],[-52,-62],[-84,-105]]);
+ x.strokeStyle=G;x.lineWidth=3;for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(i*11,-165);x.quadraticCurveTo(i*36,-115,i*22,-76);x.stroke()}
+ x.translate(0,Math.sin(T*2)*3);
+ shape('#14452f',[[-44,-225],[44,-225],[56,-166],[-56,-166]]);
+ shape(G,[[-58,-180],[58,-180],[60,-160],[-60,-160]]);oval(0,-170,13,13,'#d3122a');
+ for(const m of [-1,1]){oval(m*52,-212,28,25,'#14452f');x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(m*58,-207);x.lineTo(m*62,-176);x.lineTo(m*11,-184);x.strokeStyle=K;x.lineWidth=26;x.stroke();x.strokeStyle='#14452f';x.lineWidth=20;x.stroke()}
+ oval(0,-228,30,9,W);oval(0,-254,26,29,S);
+ for(const m of [-1,1]){oval(m*10,-260,3,3,K);oval(m*27,-250,4,7,G)}
+ shape(K,[[-22,-244],[0,-250],[22,-244],[18,-228],[0,-220],[-18,-228]]);
+ x.strokeStyle=W;x.lineWidth=2;x.beginPath();x.arc(0,-243,8,.3,2.8);x.stroke();
+ shape('#8b1020',[[-38,-274],[-48,-304],[0,-320],[48,-304],[38,-274]]);
+ shape(G,[[-40,-284],[40,-284],[38,-272],[-38,-272]]);
+ x.strokeStyle=G;x.lineWidth=3;x.beginPath();x.moveTo(-48,-304);x.lineTo(0,-320);x.lineTo(48,-304);x.moveTo(0,-320);x.lineTo(0,-338);x.stroke();oval(0,-340,6,6,G);
+ // hands held together: ayubowan
+ for(const m of [-1,1]){shape(S,[[m*13,-188],[0,-216],[0,-180]]);x.strokeStyle=K;x.lineWidth=3;x.lineJoin='round';x.stroke()}
+ x.restore();
+ // Kandyan lady in osariya, beside the nilame
+ x.save();x.translate(370,1315);x.scale(.93,.93);x.translate(0,Math.sin(T*2+1)*2);
+ oval(-14,-4,14,7,S);oval(14,-4,14,7,S);
+ const C='#14452f';
+ // pota falling behind the left shoulder
+ shape(C,[[20,-224],[46,-220],[62,-62],[30,-56]]);shape(G,[[30,-70],[61,-76],[62,-62],[30,-56]]);
+ // long straight cloth to the ankles
+ shape(C,[[-30,-168],[30,-168],[37,-90],[33,-8],[-33,-8],[-37,-90]]);shape(G,[[-34,-24],[34,-24],[33,-8],[-33,-8]]);
+ // jacket, then the drape across to the shoulder
+ shape(W,[[-36,-222],[36,-222],[29,-166],[-29,-166]]);
+ shape(C,[[-31,-182],[22,-224],[44,-220],[30,-166],[-30,-164]]);
+ x.strokeStyle=G;x.lineWidth=5;x.beginPath();x.moveTo(-31,-182);x.lineTo(22,-224);x.stroke();
+ // ralla: pleated frill fanning out around the waist
+ const hem=[[-62,-132],[-46,-118],[-30,-130],[-14,-114],[2,-128],[18,-116],[34,-132],[50,-126]];
+ shape(C,[[-29,-168],[29,-168],...hem.slice().reverse()]);
+ x.strokeStyle=G;x.lineWidth=2;hem.forEach(([u,v],i)=>{x.beginPath();x.moveTo(-24+i*7,-166);x.lineTo(u,v);x.stroke()});
+ x.lineWidth=5;x.beginPath();hem.forEach(q=>x.lineTo(...q));x.stroke();
+ shape(G,[[-30,-172],[30,-172],[30,-162],[-30,-162]]);
+ oval(27,-240,18,17,K);oval(0,-261,28,29,K);
+ for(const m of [-1,1]){oval(m*43,-207,22,21,W);x.beginPath();x.moveTo(m*48,-200);x.lineTo(m*50,-172);x.lineTo(m*11,-184);x.strokeStyle=K;x.lineWidth=19;x.stroke();x.strokeStyle=S;x.lineWidth=14;x.stroke()}
+ x.strokeStyle=G;x.lineWidth=5;for(const q of [16,30]){x.beginPath();x.arc(0,-228,q,.35,2.8);x.stroke()}
+ for(const m of [-1,1]){shape(S,[[m*12,-188],[0,-214],[0,-180]])}
+ oval(0,-254,25,29,S);
+ x.fillStyle=K;x.beginPath();x.ellipse(0,-264,27,24,0,Math.PI,2*Math.PI);x.quadraticCurveTo(12,-266,0,-279);x.quadraticCurveTo(-12,-266,-27,-264);x.fill();
+ for(const m of [-1,1]){oval(m*9,-256,3,3,K);oval(m*26,-242,5,8,G)}
+ x.strokeStyle='#8b1020';x.lineWidth=3;x.beginPath();x.arc(0,-244,9,.4,2.7);x.stroke();
+ oval(39,-246,7,7,W);oval(39,-246,2.5,2.5,G);
+ x.restore();
+ x.fillStyle='#fff1d0';l.forEach((t,i)=>x.fillText(t,540,655+i*s*1.48,880));
+ if($('from').value){x.textAlign='right';x.fillStyle='#f4c65d';x.font=`700 46px ${F}`;x.fillText('スティーブより',955,1250,500);x.textAlign='center'}
+ const p=Math.min(1,Math.max(0,(T-t0-1)/1.8)),w=540*(1-p*p*(3-2*p));
+ if(w>0)for(const side of [-1,1]){
+ const x0=side<0?0:540;
+ x.save();x.translate(side*(540-w),0);x.beginPath();x.rect(x0,0,540,1350);x.clip();
+ x.fillStyle='#a8232d';x.fillRect(x0,0,540,1350);x.strokeStyle='#f4c65d';x.lineWidth=8;x.strokeRect(x0,0,540,1350);
+ x.fillStyle='#f4c65d';x.beginPath();x.arc(540,675,150,0,7);x.fill();text(L('ඔබටයි','For you'),695,60,'#7d1620');
+ const half=(r,k)=>{x.fillStyle=k;x.beginPath();x.arc(540,1300,r,Math.PI,2*Math.PI);x.fill()};
+ const ring=(n,r,f)=>{for(let i=1;i<n;i++){const a=Math.PI+i*Math.PI/n;f(540+r*Math.cos(a),1300+r*Math.sin(a),a+Math.PI/2)}};
+ half(380,'#fff6e0');ring(22,335,(a,b,g)=>petal(a,b,g,42,'#d3122a'));
+ half(325,'#0f6b32');ring(12,290,(a,b,g)=>{x.fillStyle='#f4c65d';x.beginPath();x.ellipse(a,b,27,19,g,0,7);x.fill();x.beginPath();x.arc(a+22*Math.cos(g),b+22*Math.sin(g),13,0,7);x.fill()});
+ half(250,'#fff6e0');ring(18,218,(a,b,g)=>{petal(a,b,g-.7,32,'#d3122a');petal(a,b,g+.7,32,'#d3122a')});
+ half(185,'#0f6b32');ring(12,145,(a,b,g)=>petal(a,b,g,36,'#f7f3e8'));
+ half(120,'#fff6e0');ring(9,45,(a,b,g)=>petal(a,b,g,70,'#d3122a'));half(40,'#f4c65d');
+ // snow settled along the top of the moonstone
+ x.fillStyle='#fff';for(let i=0;i<=40;i++){const g=Math.PI+i*Math.PI/40,h=Math.max(0,-Math.sin(g)-.35);if(h){x.beginPath();x.ellipse(540+381*Math.cos(g),1300+381*Math.sin(g),18+h*10,8+h*20+i%3*4,g+Math.PI/2,0,7);x.fill()}}
+ for(let i=0;i<60;i++){const g=Math.PI+(i*.618%1)*Math.PI,q=130+i*89%240;x.beginPath();x.arc(540+q*Math.cos(g),1300+q*Math.sin(g),2+i%4,0,7);x.fill()}
+ x.restore()}
+ drawGame();
+}
+document.querySelectorAll('input,textarea,select').forEach(e=>e.addEventListener('input',draw));
+document.getElementById('from').value='スティーブ';(function loop(){draw();requestAnimationFrame(loop)})();document.fonts.load('500 38px "Noto Sans JP"','平和').then(draw,draw);
+document.fonts.load('700 76px "Noto Serif JP"','メリークリスマス').then(draw,draw);document.fonts.load('700 50px Fraunces').then(draw,draw);document.fonts.load('700 50px "Yaldevi"','සුබ').then(draw,draw);
+const dl=window.claude?window.claude.use('downloads'):Promise.resolve(null);
+async function keep(blob,ext){
+ const d=await dl;
+ const name='card-'+($('to').value.trim().replace(/[\\/:*?"<>|]/g,'')||'christmas')+'.'+ext;
+ try{if(!d)throw 0;await d.save({filename:name,data:blob});$('note').textContent=L('සුරැකුණා: ','Saved: ')+name}
+ catch(e){const u=URL.createObjectURL(blob),m=document.createElement(ext=='png'?'img':'video');m.src=u;m.controls=true;m.style.width='100%';$('note').replaceChildren(L('සුරැකුණේ නැහැ. පහත එක ඔබාගෙන සිට (හෝ right-click කර) සුරකින්න:','Not saved. Press and hold (or right-click) this to save it:'),m)}
+}
+$('face').addEventListener('change',()=>{const n=$('face').value;F=`Fraunces,"${n}",serif`;document.fonts.load(`700 50px "${n}"`,'සුබ').then(draw,draw)});
+$('save').onclick=()=>{gameOpen=true;t0=-99;draw();c.toBlob(b=>keep(b,'png'),'image/png')};
+c.onclick=()=>{if(gameOpen&&performance.now()/1000-t0>3)t0=performance.now()/1000};
+$('video').onclick=()=>{
+ gameOpen=true;if(!window.MediaRecorder||!c.captureStream){$('note').textContent=L('මේ browser එකෙන් වීඩියෝ හදන්න බැහැ. Screen record කරන්න.','This browser can’t make video. Screen-record the card instead.');return}
+ const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ const rec=new MediaRecorder(c.captureStream(30),type?{mimeType:type}:{}),parts=[];
+ rec.ondataavailable=e=>parts.push(e.data);
+ rec.onstop=()=>{$('video').disabled=false;keep(new Blob(parts,{type:rec.mimeType}),rec.mimeType.includes('mp4')?'mp4':'webm')};
+ $('video').disabled=true;$('note').textContent=L('තත්පර 8ක වීඩියෝවක් හැදෙනවා…','Making an 8-second video…');t0=performance.now()/1000;draw();rec.start();setTimeout(()=>rec.stop(),8000);
+};
+
+relabel();draw();
+$('restartGift').onclick=()=>{if(unlockTimer)clearTimeout(unlockTimer);unlockTimer=0;chosen=-1;secret=Math.floor(Math.random()*6);gameOpen=false;t0=Infinity;$('note').textContent='';draw()};
+</script></body></html>
